@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Glow &amp; Care Tracker — Crimson Noir Edition</title>
+
+  <!-- Google Fonts: Cinzel, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — ADA WONG CRIMSON NOIR & MONOCHROME LUXURY
+       ========================================================================= */
+    :root {
+      --bg-void: #070709;
+      --bg-obsidian: #0C0C10;
+      --bg-card: #121217;
+      --bg-elevated: #181820;
+      --bg-hover: #1E1E28;
+
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --border-crimson: rgba(220, 20, 60, 0.42);
+
+      --crimson: #DC143C;
+      --crimson-dark: #B91C1C;
+      --crimson-bright: #E11D48;
+      --crimson-soft: rgba(220, 20, 60, 0.14);
+      --crimson-glow: 0 0 24px rgba(220, 20, 60, 0.28);
+
+      --rose-coral: #FDA4AF;
+      --rose-coral-bg: rgba(251, 113, 133, 0.14);
+      --rose-coral-border: rgba(251, 113, 133, 0.36);
+
+      --mint: #6EE7B7;
+      --mint-bg: rgba(16, 185, 129, 0.12);
+      --mint-border: rgba(110, 231, 183, 0.34);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --sidebar-w: 276px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(220, 20, 60, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 10% 100%, rgba(185, 28, 28, 0.06) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display-font {
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-void); }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--crimson-dark); }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.88);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       3. LAYOUT SHELL (SIDEBAR DESKTOP >= 900px, BOTTOM BAR MOBILE)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-w);
+      background: rgba(12, 12, 16, 0.96);
+      border-right: 1px solid var(--border-hairline);
+      flex-direction: column;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .sidebar-brand::after {
+      content: '';
+      position: absolute;
+      left: 20px;
+      bottom: -1px;
+      width: 56px;
+      height: 1px;
+      background: var(--crimson);
+      box-shadow: var(--crimson-glow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emblem-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(220, 20, 60, 0.2), rgba(18, 18, 23, 0.95));
+      border: 1px solid var(--border-crimson);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--crimson-glow);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .brand-motto {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--crimson-bright);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .nav-btn.active {
+      color: var(--text-primary);
+      background: linear-gradient(90deg, rgba(220, 20, 60, 0.18), rgba(220, 20, 60, 0.03));
+      border-color: var(--border-crimson);
+      box-shadow: inset 2px 0 0 var(--crimson);
+    }
+
+    .nav-btn.active svg {
+      color: var(--crimson-bright);
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(7, 7, 9, 0.5);
+    }
+
+    .profile-pill {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .profile-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(7, 7, 9, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-header .emblem-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+    }
+
+    .mobile-header .brand-title {
+      font-size: 14.5px;
+    }
+
+    .mobile-header .brand-sub {
+      font-size: 10px;
+      margin-top: 1px;
+    }
+
+    /* Main Content */
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .main-content {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 45;
+      background: rgba(10, 10, 14, 0.92);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 4px;
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--text-primary);
+      background: rgba(220, 20, 60, 0.14);
+    }
+
+    .bottom-nav-btn.active svg {
+      color: var(--crimson-bright);
+    }
+
+    .bottom-nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 22px;
+      height: 2px;
+      background: var(--crimson);
+      border-radius: 999px;
+    }
+
+    @media (min-width: 900px) {
+      .sidebar { display: flex; }
+      .mobile-header { display: none; }
+      .bottom-nav { display: none; }
+      .main-wrap { margin-left: var(--sidebar-w); }
+      .main-content { padding: 32px 32px 56px; }
+    }
+
+    /* =========================================================================
+       4. REUSABLE UI COMPONENTS
+       ========================================================================= */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      position: relative;
+    }
+
+    .card-accent {
+      border-top: 1px solid var(--border-crimson);
+      background: linear-gradient(180deg, rgba(220, 20, 60, 0.06) 0%, var(--bg-card) 38%);
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 20px rgba(220, 20, 60, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 8px 24px rgba(220, 20, 60, 0.36);
+    }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .btn-danger-sm {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(220, 20, 60, 0.12);
+      color: var(--rose-coral);
+      border: 1px solid rgba(220, 20, 60, 0.3);
+      transition: all var(--transition);
+    }
+
+    .btn-danger-sm:hover {
+      background: rgba(220, 20, 60, 0.24);
+      color: #FFFFFF;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-crimson {
+      background: var(--crimson-soft);
+      color: #FDA4AF;
+      border-color: var(--border-crimson);
+    }
+
+    .badge-mint {
+      background: var(--mint-bg);
+      color: var(--mint);
+      border-color: var(--mint-border);
+    }
+
+    .badge-coral {
+      background: var(--rose-coral-bg);
+      color: var(--rose-coral);
+      border-color: var(--rose-coral-border);
+    }
+
+    .badge-silver {
+      background: rgba(255, 255, 255, 0.06);
+      color: #E4E4E7;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .badge-muted {
+      background: rgba(161, 161, 170, 0.08);
+      color: var(--text-secondary);
+      border-color: rgba(161, 161, 170, 0.2);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .form-grid.cols-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 960px) {
+      .form-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.16);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .dashboard-split {
+        display: grid;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .dashboard-split {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+    }
+
+    /* =========================================================================
+       5. PAGE-SPECIFIC STYLES
+       ========================================================================= */
+    /* Date Switcher */
+    .date-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .date-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .date-nav-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .date-input-inline {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 6px;
+      outline: none;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: relative;
+      height: 12px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--crimson-dark), var(--crimson), #F43F5E);
+      box-shadow: 0 0 14px rgba(220, 20, 60, 0.45);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .target-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 70%;
+      width: 10%;
+      border-left: 1px dashed rgba(248, 250, 252, 0.55);
+      border-right: 1px dashed rgba(248, 250, 252, 0.55);
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    /* Checklist Items */
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .check-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      text-align: left;
+      transition: all var(--transition);
+    }
+
+    .check-item:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .check-item:active {
+      transform: scale(0.985);
+    }
+
+    .check-item.checked {
+      background: rgba(220, 20, 60, 0.09);
+      border-color: var(--border-crimson);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-void);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all var(--transition);
+      color: transparent;
+    }
+
+    .check-item.checked .check-box {
+      background: var(--crimson);
+      border-color: var(--crimson-bright);
+      color: #FFFFFF;
+      box-shadow: 0 0 12px rgba(220, 20, 60, 0.45);
+    }
+
+    .check-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .check-item.checked .check-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .check-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Water Tracker */
+    .water-readout {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      text-align: center;
+      margin: 14px 0 16px;
+    }
+
+    .water-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .glass-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      transition: all var(--transition);
+    }
+
+    .glass-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-btn.filled {
+      background: rgba(220, 20, 60, 0.1);
+      border-color: var(--border-crimson);
+    }
+
+    .glass-vessel {
+      width: 32px;
+      height: 44px;
+      border: 1.8px solid #52525B;
+      border-top-width: 1px;
+      border-radius: 3px 3px 8px 8px;
+      background: var(--bg-void);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .glass-btn.filled .glass-vessel {
+      border-color: #F8FAFC;
+    }
+
+    .glass-liquid {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #F8FAFC 0%, #DC143C 100%);
+      opacity: 0;
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .glass-btn.filled .glass-liquid {
+      height: 82%;
+      opacity: 0.92;
+    }
+
+    /* Segmented Toggle & Pills */
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      gap: 4px;
+    }
+
+    .segmented-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .segmented-btn.active {
+      background: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(220, 20, 60, 0.35);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .pill-btn.active {
+      background: var(--crimson-soft);
+      border-color: var(--border-crimson);
+      color: var(--text-primary);
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 1.5px;
+      background: linear-gradient(180deg, var(--crimson), rgba(255, 255, 255, 0.12));
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      transition: border-color var(--transition);
+    }
+
+    .timeline-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -21px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 0 4px var(--bg-card), 0 0 10px rgba(220, 20, 60, 0.6);
+    }
+
+    /* Stat Cards */
+    .stat-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+
+    .stat-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    th {
+      padding: 11px 12px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--bg-obsidian);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: var(--radius-md);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .subtab-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .subtab-btn.active {
+      background: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(220, 20, 60, 0.3);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(18, 18, 23, 0.96);
+      border: 1px solid var(--border-crimson);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), var(--crimson-glow);
+      backdrop-filter: blur(12px);
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .toast.mint { border-color: var(--mint-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); }
+
+    .divider {
+      height: 1px;
+      background: var(--border-hairline);
+      margin: 14px 0;
+    }
+
+    .info-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(220, 20, 60, 0.14), rgba(18, 18, 23, 0.6));
+      border: 1px solid var(--border-crimson);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="import-json-input" accept="application/json" style="display:none" />
+
+  <div class="app-shell">
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <div class="emblem-box" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="#DC143C"/>
+              <path d="M12 6.5L13.5 10.5L17.5 12L13.5 13.5L12 17.5L10.5 13.5L6.5 12L10.5 10.5L12 6.5Z" fill="#F8FAFC"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">GLOW &amp; CARE</div>
+            <div class="brand-sub mono">20 Des 2026 – 30 Jun 2027</div>
+          </div>
+        </div>
+        <div class="brand-motto">Discipline. Grace. Precision.</div>
+      </div>
+
+      <nav class="sidebar-nav" id="desktop-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="profile-pill">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>Profil Target</span>
+            <strong class="mono">155 cm • 52 kg</strong>
+          </div>
+          Body Pear Recomp • Observasi Diabetes (<span class="mono">FA 6u / LA 14u</span>) • Tanpa Nasi Putih
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WRAPPER ==================== -->
+    <div class="main-wrap">
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <div class="brand-row">
+          <div class="emblem-box" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="#DC143C"/>
+              <path d="M12 6.5L13.5 10.5L17.5 12L13.5 13.5L12 17.5L10.5 13.5L6.5 12L10.5 10.5L12 6.5Z" fill="#F8FAFC"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">GLOW &amp; CARE TRACKER</div>
+            <div class="brand-sub">Discipline. Grace. Precision.</div>
+          </div>
+        </div>
+        <span class="badge badge-crimson mono">2026–2027</span>
+      </header>
+
+      <!-- Active Page Content -->
+      <main id="app-content" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav id="mobile-nav" class="bottom-nav"></nav>
+
+  <script>
+    /*************************************************************************
+     * 1. KONSTANTA & DATA PROGRAM
+     *************************************************************************/
+    const STORAGE_KEY = 'glow_care_tracker_noir_v1';
+
+    const NAV_TABS = [
+      {
+        id: 'dashboard',
+        label: 'Dashboard Harian',
+        short: 'Harian',
+        icon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      {
+        id: 'daily-plan',
+        label: 'Daily Plan',
+        short: 'Jadwal',
+        icon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/></svg>`
+      },
+      {
+        id: 'blood-sugar',
+        label: 'Gula Darah & Insulin',
+        short: 'Gula Darah',
+        icon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>`
+      },
+      {
+        id: 'care-menu',
+        label: 'Menu, Olahraga & Rawat',
+        short: 'Menu & Rawat',
+        icon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`
+      },
+      {
+        id: 'evaluation',
+        label: 'Evaluasi & Lab',
+        short: 'Evaluasi',
+        icon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: 'sarapan', label: 'Sarapan ramah insulin', desc: 'Telur + sayur + alpukat/kacang (tanpa nasi putih)', tag: 'Nutrisi' },
+      { id: 'makan_siang', label: 'Makan Siang', desc: 'Protein, sayuran & karbo kompleks terukur', tag: 'Nutrisi' },
+      { id: 'makan_malam', label: 'Makan Malam', desc: 'Tinggi protein & serat sebelum 19:30 WIB', tag: 'Nutrisi' },
+      { id: 'camilan', label: 'Camilan Aman', desc: 'Kacang sangrai, edamame, telur rebus, atau alpukat', tag: 'Nutrisi' },
+      { id: 'gula_insulin', label: 'Cek Gula Darah & Insulin', desc: 'Pantau gula darah & dosis FA (6u) / LA (14u)', tag: 'Medis' },
+      { id: 'olahraga', label: 'Olahraga', desc: 'Sesi 16:30–17:15 (Upper Body / Core / Glutes)', tag: 'Recomp' },
+      { id: 'skincare_pagi', label: 'Vaseline Kuning + Sunscreen (Pagi/Siang)', desc: 'Lotion Serum Kuning + SPF 30/50 & reapply', tag: 'Glow Up' },
+      { id: 'skincare_malam', label: 'Vaseline Pink (Malam)', desc: 'Lotion Serum Pink untuk regenerasi kulit malam', tag: 'Glow Up' }
+    ];
+
+    const BAG_ITEMS = [
+      { id: 'permen_hipo', label: 'Permen / Gula Sachet Anti-Hipoglikemia', desc: 'Pertolongan pertama wajib jika terasa pusing/gemetar' },
+      { id: 'botol_minum', label: 'Botol Minum', desc: 'Bantu capai target hidrasi 2.000 ml per hari' },
+      { id: 'bekal', label: 'Bekal Ramah Insulin', desc: 'Telur, sayur, dan karbo kompleks terukur tanpa nasi putih' },
+      { id: 'sunscreen_stick', label: 'Sunscreen Stick (SPF 30/50)', desc: 'Praktis untuk reapply setelah wudhu Dzuhur & Ashar' },
+      { id: 'sisir_jarang', label: 'Sisir Bergigi Jarang', desc: 'Menjaga rambut rontok tetap rapi tanpa tarikan kasar' },
+      { id: 'tisu_lipbalm', label: 'Tisu & Lip Balm', desc: 'Menjaga kelembapan & kebersihan selama di kampus' }
+    ];
+
+    const REFLECTION_MONTHS = [
+      { key: '2026-12', label: 'Des 2026' },
+      { key: '2027-01', label: 'Jan 2027' },
+      { key: '2027-02', label: 'Feb 2027' },
+      { key: '2027-03', label: 'Mar 2027' },
+      { key: '2027-04', label: 'Apr 2027' },
+      { key: '2027-05', label: 'Mei 2027' },
+      { key: '2027-06', label: 'Jun 2027' }
+    ];
+
+    const CATEGORY_BADGE = {
+      'Ibadah': 'badge-mint',
+      'Kuliah': 'badge-silver',
+      'Glow Up': 'badge-crimson',
+      'Nutrisi & Medis': 'badge-coral',
+      'Istirahat': 'badge-muted'
+    };
+
+    const TIMELINE_WEEKDAY = [
+      { time: '04:15', title: 'Sholat Subuh & Hidrasi Pagi', desc: 'Sholat Subuh tepat waktu, lanjut minum 1 gelas air putih.', cat: 'Ibadah' },
+      { time: '05:45', title: 'Cek Gula Darah Puasa & Insulin Pagi', desc: 'Catat gula darah puasa dan gunakan Fast-Acting (baseline 6u) sesuai anjuran.', cat: 'Nutrisi & Medis' },
+      { time: '06:00', title: 'Sarapan Ramah Insulin', desc: '2 telur + sayuran + ½ alpukat / kacang sangrai (bebas nasi putih).', cat: 'Nutrisi & Medis' },
+      { time: '06:30', title: 'Skincare Pagi: Vaseline Kuning + Sunscreen', desc: 'Vaseline Serum Lotion Kuning merata + Sunscreen SPF 30/50.', cat: 'Glow Up' },
+      { time: '07:00', title: 'Kuliah (07:00 – 16:00)', desc: 'Pastikan tas kuliah membawa permen anti-hipo, botol minum, bekal & sunscreen stick.', cat: 'Kuliah' },
+      { time: '11:55', title: 'Sholat Dzuhur & Reapply Sunscreen', desc: 'Sholat Dzuhur lalu reapply sunscreen stick setelah wudhu.', cat: 'Ibadah' },
+      { time: '12:15', title: 'Makan Siang (Bekal Kampus)', desc: 'Telur/tahu/tempe + sayur + kentang/ubi/jagung rebus terukur.', cat: 'Nutrisi & Medis' },
+      { time: '15:20', title: 'Sholat Ashar', desc: 'Sholat Ashar sebelum persiapan pulang dari kampus.', cat: 'Ibadah' },
+      { time: '15:45', title: 'Camilan Sore Aman', desc: 'Telur rebus / kacang tanah sangrai / edamame sebagai energi pra-olahraga.', cat: 'Nutrisi & Medis' },
+      { time: '16:00', title: 'Tiba di Rumah & Transisi', desc: 'Istirahat singkat, minum air, dan ganti pakaian olahraga.', cat: 'Kuliah' },
+      { time: '16:30', title: 'Olahraga Sore (16:30 – 17:15)', desc: 'Body Recomposition 45 menit (Upper Body / Core / Glutes-Legs).', cat: 'Glow Up' },
+      { time: '18:05', title: 'Sholat Maghrib & Mandi Sore', desc: 'Mandi dengan air suhu ruang agar akar rambut tetap kuat.', cat: 'Ibadah' },
+      { time: '18:30', title: 'Makan Malam Ramah Insulin', desc: 'Tinggi protein & sayuran hijau + lemak sehat tanpa karbo berat.', cat: 'Nutrisi & Medis' },
+      { time: '19:20', title: 'Sholat Isya & Waktu Tenang', desc: 'Sholat Isya dilanjutkan review materi kuliah ringan.', cat: 'Ibadah' },
+      { time: '21:15', title: 'Skincare Malam (Vaseline Pink) & Long-Acting', desc: 'Oleskan Vaseline Serum Lotion Pink & insulin Long-Acting (baseline 14u).', cat: 'Glow Up' },
+      { time: '22:00', title: 'Tidur Teratur', desc: 'Tidur cukup 7–8 jam untuk pemulihan otot, kulit, dan sensitivitas insulin.', cat: 'Istirahat' }
+    ];
+
+    const TIMELINE_WEEKEND = [
+      { time: '04:15', title: 'Sholat Subuh & 1 Gelas Air', desc: 'Awali pagi weekend dengan tenang dan terhidrasi.', cat: 'Ibadah' },
+      { time: '06:15', title: 'Cek Gula Darah & Sarapan Santai', desc: 'Omelet 2 telur + sayur + alpukat/kuaci + oat atau ubi terukur.', cat: 'Nutrisi & Medis' },
+      { time: '06:45', title: 'Skincare Pagi: Vaseline Kuning + Sunscreen', desc: 'Tetap konsisten pakai Vaseline Kuning & SPF 30/50 meski di rumah.', cat: 'Glow Up' },
+      { time: '09:00', title: 'Meal Prep Mingguan', desc: 'Siapkan stok telur rebus, sayur potong, dan kacang sangrai untuk Senin–Jumat.', cat: 'Nutrisi & Medis' },
+      { time: '11:55', title: 'Sholat Dzuhur', desc: 'Sholat Dzuhur tepat waktu.', cat: 'Ibadah' },
+      { time: '12:30', title: 'Makan Siang Seimbang', desc: 'Sayur melimpah + telur/kacang + kentang panggang atau jagung rebus.', cat: 'Nutrisi & Medis' },
+      { time: '14:00', title: 'Istirahat Siang & Perawatan Rambut', desc: 'Power nap ringan & sisir lembut rambut tanpa tarikan.', cat: 'Istirahat' },
+      { time: '15:20', title: 'Sholat Ashar & Camilan Sore', desc: 'Sholat Ashar dilanjutkan camilan edamame / kacang sangrai.', cat: 'Ibadah' },
+      { time: '16:30', title: 'Olahraga Sore / Active Recovery (16:30 – 17:15)', desc: 'Sabtu: Full Body Sculpting. Minggu: Stretching & jalan santai.', cat: 'Glow Up' },
+      { time: '18:05', title: 'Sholat Maghrib', desc: 'Sholat Maghrib tepat waktu.', cat: 'Ibadah' },
+      { time: '18:30', title: 'Makan Malam Ringan', desc: 'Sup sayur + telur dadar + taburan wijen sangrai.', cat: 'Nutrisi & Medis' },
+      { time: '19:20', title: 'Sholat Isya & Evaluasi Mingguan', desc: 'Cek stok insulin, log gula darah, dan siapkan tas kuliah.', cat: 'Ibadah' },
+      { time: '21:15', title: 'Skincare Malam (Vaseline Pink) & Long-Acting', desc: 'Vaseline Serum Lotion Pink + Long-Acting (baseline 14u).', cat: 'Glow Up' },
+      { time: '22:00', title: 'Tidur Teratur', desc: 'Matikan layar dan istirahat optimal.', cat: 'Istirahat' }
+    ];
+
+    const WEEKLY_WORKOUT = [
+      { day: 'Senin', focus: 'Upper Body Sculpting', tag: 'Bahu & Lengan', desc: 'Incline/Knee Push-up (3x12), Shoulder Press botol/dumbbell (3x12), Bent-over Row (3x12), Arm Circles (2x45 dtk). Menyeimbangkan siluet body pear.' },
+      { day: 'Selasa', focus: 'Core Strength & Pinggang', tag: 'Otot Inti', desc: 'Dead Bug (3x12), Plank (3x35–45 dtk), Bird-Dog (3x12/sisi), Heel Taps (3x15). Membentuk pinggang tegas & postur tegap.' },
+      { day: 'Rabu', focus: 'Glutes & Legs Toning', tag: 'Low Impact', desc: 'Glute Bridge (3x15), Bodyweight Squat terkontrol (3x12), Side-Lying Leg Lift (3x15/sisi), Calf Raise (3x15).' },
+      { day: 'Kamis', focus: 'Upper Body + Jalan Cepat', tag: 'Definisi', desc: 'Bicep Curl & Tricep Kickback ringan (3x12) dilanjutkan jalan cepat santai 20 menit untuk membantu stabilitas gula darah.' },
+      { day: 'Jumat', focus: 'Core & Back Posture', tag: 'Stabilitas', desc: 'Side Plank lutut (3x25 dtk/sisi), Superman Hold (3x12), Cat-Cow Mobility, Russian Twist pelan (3x16).' },
+      { day: 'Sabtu', focus: 'Full Body Precision', tag: 'Sirkuit', desc: '3 putaran: Squat (12x), Incline Push-up (10x), Glute Bridge (15x), Shoulder Tap Plank (12x). Istirahat 60 detik antar putaran.' },
+      { day: 'Minggu', focus: 'Active Recovery', tag: 'Pemulihan', desc: 'Stretching seluruh tubuh 20–30 menit atau jalan santai sore agar otot pulih optimal.' }
+    ];
+
+    /*************************************************************************
+     * 2. STATE & LOCALSTORAGE
+     *************************************************************************/
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function shiftDateISO(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function defaultState() {
+      return {
+        dailyData: {},
+        bloodSugarLogs: [],
+        bodyLogs: [],
+        bagChecks: {},
+        labLogs: [],
+        reflections: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'dashboard';
+    let selectedDate = getTodayISO();
+    let planMode = [0, 6].includes(new Date().getDay()) ? 'weekend' : 'weekday';
+    let planFilter = 'Semua';
+    let careSubTab = 'menu';
+    let selectedMonth = '2026-12';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Gagal menyimpan data ke localStorage.', 'crimson');
+      }
+    }
+
+    function getDayRecord(dateStr) {
+      if (!state.dailyData[dateStr]) {
+        state.dailyData[dateStr] = { checks: {}, water: 0 };
+      }
+      return state.dailyData[dateStr];
+    }
+
+    /*************************************************************************
+     * 3. UTILITAS FORMAT & TOAST
+     *************************************************************************/
+    function escapeHTML(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return '-';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(new Date(y, m - 1, d));
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '-';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      }).format(new Date(y, m - 1, d));
+    }
+
+    function showToast(msg, variant = 'crimson') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${variant === 'mint' ? 'mint' : ''}`;
+      el.innerHTML = `
+        <span style="color:${variant === 'mint' ? 'var(--mint)' : 'var(--crimson-bright)'};font-weight:700;">◆</span>
+        <span>${escapeHTML(msg)}</span>
+      `;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    /*************************************************************************
+     * 4. NAVIGASI
+     *************************************************************************/
+    function renderNav() {
+      const desktop = document.getElementById('desktop-nav');
+      const mobile = document.getElementById('mobile-nav');
+
+      desktop.innerHTML = NAV_TABS.map(t => `
+        <button class="nav-btn ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          ${t.icon}
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      mobile.innerHTML = NAV_TABS.map(t => `
+        <button class="bottom-nav-btn ${t.id === activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          ${t.icon}
+          <span>${t.short}</span>
+        </button>
+      `).join('');
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      renderNav();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPage() {
+      const root = document.getElementById('app-content');
+      if (activeTab === 'dashboard') renderDashboard(root);
+      else if (activeTab === 'daily-plan') renderDailyPlan(root);
+      else if (activeTab === 'blood-sugar') renderBloodSugar(root);
+      else if (activeTab === 'care-menu') renderCareMenu(root);
+      else if (activeTab === 'evaluation') renderEvaluation(root);
+    }
+
+    /*************************************************************************
+     * 5. HALAMAN 1: DASHBOARD
+     *************************************************************************/
+    function renderDashboard(root) {
+      const rec = getDayRecord(selectedDate);
+      const checkedCount = CHECKLIST_ITEMS.filter(i => rec.checks[i.id]).length;
+      const waterCount = Math.min(8, Math.max(0, rec.water || 0));
+      const pct = Math.round((checkedCount / CHECKLIST_ITEMS.length) * 80 + (waterCount / 8) * 20);
+      const totalMl = waterCount * 250;
+      const totalL = (totalMl / 1000).toFixed(2).replace('.', ',');
+
+      let note = 'Mulai dengan presisi: cukup 1 gelas air atau 1 checklist pertama hari ini.';
+      if (pct >= 80) note = 'Sempurna & elegan! Konsistensi melampaui target 70–80%. Pertahankan ritme ini.';
+      else if (pct >= 70) note = 'Tepat di zona target realistis 70–80%. Disiplin yang tenang dan konsisten.';
+      else if (pct >= 40) note = 'Progres stabil. Selesaikan 1–2 kebiasaan lagi untuk menembus zona target 70–80%.';
+
+      root.innerHTML = `
+        <div class="section-stack fade-in">
+          <!-- Header Card -->
+          <section class="card card-accent">
+            <div class="page-header">
+              <div>
+                <div style="font-size:10.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--crimson-bright);font-weight:700;margin-bottom:4px;">
+                  Program Glow Up &amp; Kesehatan • 20 Des 2026 – 30 Jun 2027
+                </div>
+                <h1 class="page-title">Glow &amp; Care Tracker</h1>
+                <p class="page-subtitle">${formatDateIndo(selectedDate)} — <span style="color:var(--text-primary);font-style:italic;">Discipline. Grace. Precision.</span></p>
+              </div>
+
+              <!-- Date Picker + Prev/Next -->
+              <div class="date-switcher">
+                <button class="date-nav-btn" onclick="changeDate(-1)" title="Hari Sebelumnya" aria-label="Hari Sebelumnya">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <input type="date" class="date-input-inline" value="${selectedDate}" onchange="setExactDate(this.value)" />
+                <button class="date-nav-btn" onclick="changeDate(1)" title="Hari Berikutnya" aria-label="Hari Berikutnya">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Consistency Progress -->
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Konsistensi Harian</div>
+                <div style="font-size:12px;color:var(--text-secondary);" class="mono">${checkedCount}/8 checklist • ${waterCount}/8 gelas air</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="mono" style="font-size:28px;font-weight:700;color:${pct >= 70 ? 'var(--mint)' : 'var(--crimson-bright)'};">${pct}%</span>
+                <div style="font-size:11px;color:var(--text-secondary);">Target Realistis: <strong style="color:var(--text-primary);">70–80%</strong></div>
+              </div>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+              <div class="target-marker" title="Zona Target 70–80%"></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">◆ ${note}</div>
+          </section>
+
+          <!-- Checklist + Water Split -->
+          <div class="dashboard-split">
+            <!-- 8 Daily Checklist -->
+            <section class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <h2 class="card-title">Checklist Harian</h2>
+                  <p class="card-desc">Tersimpan otomatis per tanggal yang dipilih</p>
+                </div>
+                <span class="badge badge-crimson mono">${checkedCount} / 8</span>
+              </div>
+
+              <div class="checklist-list">
+                ${CHECKLIST_ITEMS.map(item => {
+                  const isChecked = !!rec.checks[item.id];
+                  return `
+                    <button type="button" class="check-item ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${item.id}')">
+                      <div class="check-box">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                      </div>
+                      <div style="flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                          <span class="check-title">${item.label}</span>
+                          <span class="badge badge-silver" style="font-size:10px;padding:2px 8px;">${item.tag}</span>
+                        </div>
+                        <div class="check-desc">${item.desc}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Visual Water Tracker -->
+            <section class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <h2 class="card-title">Tracker Air Minum</h2>
+                  <p class="card-desc">8 gelas @250 ml = 2.000 ml (2,00 L)</p>
+                </div>
+                <button class="btn-danger-sm" onclick="resetWater()">Reset</button>
+              </div>
+
+              <div class="water-readout">
+                <div class="mono" style="font-size:21px;font-weight:700;color:var(--text-primary);">
+                  ${totalMl.toLocaleString('id-ID')} ml <span style="font-size:13px;color:var(--text-secondary);font-weight:400;">/ 2.000 ml</span>
+                </div>
+                <div class="mono" style="font-size:12px;color:var(--crimson-bright);margin-top:4px;">
+                  (${totalL} L) • ${waterCount} dari 8 gelas
+                </div>
+              </div>
+
+              <div class="water-grid">
+                ${Array.from({ length: 8 }, (_, idx) => {
+                  const num = idx + 1;
+                  const filled = num <= waterCount;
+                  return `
+                    <button type="button" class="glass-btn ${filled ? 'filled' : ''}" onclick="setWater(${num})">
+                      <div class="glass-vessel"><div class="glass-liquid"></div></div>
+                      <span class="mono" style="font-size:10.5px;color:${filled ? 'var(--text-primary)' : 'var(--text-muted)'};">Gelas ${num}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="divider"></div>
+              <p style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
+                <strong style="color:var(--text-primary);">Tips:</strong> Ketuk gelas ke-N untuk langsung mengisi hingga gelas tersebut. Ketuk lagi gelas terakhir untuk mengurangi 1 gelas.
+              </p>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeDate(delta) {
+      selectedDate = shiftDateISO(selectedDate, delta);
+      renderPage();
+    }
+
+    function setExactDate(val) {
+      if (!val) return;
+      selectedDate = val;
+      renderPage();
+    }
+
+    function toggleCheck(id) {
+      const rec = getDayRecord(selectedDate);
+      rec.checks[id] = !rec.checks[id];
+      saveState();
+      renderPage();
+      if (rec.checks[id]) {
+        const found = CHECKLIST_ITEMS.find(i => i.id === id);
+        showToast(`Selesai: ${found.label}`, 'mint');
+      }
+    }
+
+    function setWater(num) {
+      const rec = getDayRecord(selectedDate);
+      rec.water = (rec.water === num) ? num - 1 : num;
+      saveState();
+      renderPage();
+      if (rec.water === 8) showToast('Target hidrasi 2.000 ml (2,00 L) tercapai!', 'mint');
+    }
+
+    function resetWater() {
+      const rec = getDayRecord(selectedDate);
+      rec.water = 0;
+      saveState();
+      renderPage();
+      showToast('Tracker air minum hari ini di-reset.');
+    }
+
+    /*************************************************************************
+     * 6. HALAMAN 2: DAILY PLAN
+     *************************************************************************/
+    function renderDailyPlan(root) {
+      const list = planMode === 'weekday' ? TIMELINE_WEEKDAY : TIMELINE_WEEKEND;
+      const cats = ['Semua', 'Ibadah', 'Kuliah', 'Glow Up', 'Nutrisi & Medis', 'Istirahat'];
+      const filtered = planFilter === 'Semua' ? list : list.filter(i => i.cat === planFilter);
+
+      root.innerHTML = `
+        <div class="section-stack fade-in">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Daily Plan</h1>
+              <p class="page-subtitle">Ritme presisi: Sholat 5 waktu, kuliah, nutrisi ramah insulin, olahraga &amp; skincare</p>
+            </div>
+            <div class="segmented">
+              <button class="segmented-btn ${planMode === 'weekday' ? 'active' : ''}" onclick="setPlanMode('weekday')">Senin–Jumat (Kuliah)</button>
+              <button class="segmented-btn ${planMode === 'weekend' ? 'active' : ''}" onclick="setPlanMode('weekend')">Sabtu–Minggu (Weekend)</button>
+            </div>
+          </div>
+
+          <div class="pill-row">
+            ${cats.map(c => `
+              <button class="pill-btn ${planFilter === c ? 'active' : ''}" onclick="setPlanFilter('${c}')">${c}</button>
+            `).join('')}
+          </div>
+
+          <section class="card">
+            ${filtered.length === 0 ? `<div class="empty-state">Tidak ada jadwal untuk kategori ini pada mode ${planMode === 'weekday' ? 'Kuliah' : 'Weekend'}.</div>` : `
+              <div class="timeline">
+                ${filtered.map(item => `
+                  <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                      <span class="mono" style="font-size:12px;font-weight:700;color:var(--crimson-bright);">${item.time} WIB</span>
+                      <span class="badge ${CATEGORY_BADGE[item.cat] || 'badge-silver'}">${item.cat}</span>
+                    </div>
+                    <div style="font-size:14px;font-weight:600;color:var(--text-primary);">${item.title}</div>
+                    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">${item.desc}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function setPlanMode(mode) { planMode = mode; renderPage(); }
+    function setPlanFilter(cat) { planFilter = cat; renderPage(); }
+
+    /*************************************************************************
+     * 7. HALAMAN 3: LOG GULA DARAH & INSULIN
+     *************************************************************************/
+    function evalBS(fastingRaw, postRaw) {
+      const f = fastingRaw !== '' && fastingRaw !== null && !isNaN(Number(fastingRaw)) ? Number(fastingRaw) : null;
+      const p = postRaw !== '' && postRaw !== null && !isNaN(Number(postRaw)) ? Number(postRaw) : null;
+      if (f === null && p === null) return { code: 'empty', label: 'Belum Diisi' };
+      if ((f !== null && f < 70) || (p !== null && p < 70)) return { code: 'hypo', label: 'Hipoglikemia' };
+      const fOk = f === null || (f >= 70 && f <= 130);
+      const pOk = p === null || (p >= 70 && p < 180);
+      if (fOk && pOk) return { code: 'controlled', label: 'Terkontrol' };
+      return { code: 'monitor', label: 'Perlu Pantau' };
+    }
+
+    function bsBadge(code, label) {
+      if (code === 'hypo') return `<span class="badge badge-crimson">● ${label}</span>`;
+      if (code === 'controlled') return `<span class="badge badge-mint">● ${label}</span>`;
+      if (code === 'monitor') return `<span class="badge badge-coral">● ${label}</span>`;
+      return `<span class="badge badge-muted">${label}</span>`;
+    }
+
+    function renderBloodSugar(root) {
+      const logs = [...state.bloodSugarLogs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      const fVals = logs.map(l => l.fasting).filter(v => v !== null && v !== '');
+      const pVals = logs.map(l => l.postMeal).filter(v => v !== null && v !== '');
+      const avgF = fVals.length ? Math.round(fVals.reduce((a, b) => a + Number(b), 0) / fVals.length) : '-';
+      const avgP = pVals.length ? Math.round(pVals.reduce((a, b) => a + Number(b), 0) / pVals.length) : '-';
+      const controlledCount = logs.filter(l => l.statusCode === 'controlled').length;
+      const controlledPct = logs.length ? Math.round((controlledCount / logs.length) * 100) : 0;
+
+      root.innerHTML = `
+        <div class="section-stack fade-in">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Log Gula Darah &amp; Insulin</h1>
+              <p class="page-subtitle">Observasi presisi • Baseline Fast-Acting <span class="mono">6u</span> &amp; Long-Acting <span class="mono">14u</span></p>
+            </div>
+          </div>
+
+          <!-- 4 Summary Cards -->
+          <div class="grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Rata-rata Gula Puasa</div>
+              <div class="stat-value">${avgF} <span style="font-size:12px;color:var(--text-muted);font-weight:400;">mg/dL</span></div>
+              <div class="stat-meta">Target: 70–130 mg/dL</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Rata-rata 2 Jam PP</div>
+              <div class="stat-value">${avgP} <span style="font-size:12px;color:var(--text-muted);font-weight:400;">mg/dL</span></div>
+              <div class="stat-meta">Target: &lt; 180 mg/dL</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Catatan</div>
+              <div class="stat-value">${logs.length}</div>
+              <div class="stat-meta">Tersimpan di perangkat</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Persentase Terkontrol</div>
+              <div class="stat-value" style="color:${controlledPct >= 70 ? 'var(--mint)' : 'var(--crimson-bright)'};">${controlledPct}%</div>
+              <div class="stat-meta">${controlledCount} dari ${logs.length} catatan</div>
+            </div>
+          </div>
+
+          <!-- Quick Input Form -->
+          <form class="card card-accent" onsubmit="submitBloodSugar(event)">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+              <h2 class="card-title">Input Catatan Baru</h2>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);">
+                <span>Status Otomatis:</span>
+                <span id="bs-preview">${bsBadge('empty', 'Belum Diisi')}</span>
+              </div>
+            </div>
+
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label>Tanggal</label>
+                <input type="date" id="bs-date" class="input mono" value="${getTodayISO()}" required />
+              </div>
+              <div class="field">
+                <label>Gula Darah Puasa (mg/dL)</label>
+                <input type="number" id="bs-fasting" class="input mono" min="20" max="600" placeholder="Contoh: 98" oninput="updateBSPreview()" />
+              </div>
+              <div class="field">
+                <label>2 Jam Setelah Makan (mg/dL)</label>
+                <input type="number" id="bs-post" class="input mono" min="20" max="600" placeholder="Contoh: 136" oninput="updateBSPreview()" />
+              </div>
+              <div class="field">
+                <label>Dosis Fast-Acting (unit)</label>
+                <input type="number" id="bs-fa" class="input mono" min="0" max="100" step="0.5" value="6" />
+              </div>
+              <div class="field">
+                <label>Dosis Long-Acting (unit)</label>
+                <input type="number" id="bs-la" class="input mono" min="0" max="100" step="0.5" value="14" />
+              </div>
+              <div class="field">
+                <label>Gejala Hipoglikemia</label>
+                <select id="bs-symptom" class="select">
+                  <option value="Tidak ada">Tidak ada</option>
+                  <option value="Pusing">Pusing</option>
+                  <option value="Gemetar">Gemetar</option>
+                  <option value="Keringat Dingin">Keringat Dingin</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label>Catatan</label>
+              <input type="text" id="bs-note" class="input" placeholder="Menu makan, olahraga, atau kondisi tubuh..." />
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+              <button type="submit" class="btn btn-primary">Simpan Catatan</button>
+            </div>
+          </form>
+
+          <!-- History Table -->
+          <section class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+              <h2 class="card-title">Riwayat Gula Darah</h2>
+              <span class="mono" style="font-size:12px;color:var(--text-secondary);">${logs.length} entri</span>
+            </div>
+
+            ${logs.length === 0 ? `<div class="empty-state">Belum ada catatan gula darah.</div>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Puasa</th>
+                      <th>2 Jam PP</th>
+                      <th>FA / LA</th>
+                      <th>Gejala</th>
+                      <th>Status</th>
+                      <th>Catatan</th>
+                      <th style="text-align:right;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${logs.map(l => `
+                      <tr>
+                        <td class="mono" style="white-space:nowrap;">${formatShortDate(l.date)}</td>
+                        <td class="mono" style="font-weight:700;color:${l.fasting !== null && l.fasting < 70 ? 'var(--crimson-bright)' : 'var(--text-primary)'};">${l.fasting !== null ? l.fasting : '-'}</td>
+                        <td class="mono" style="font-weight:700;color:${l.postMeal !== null && l.postMeal < 70 ? 'var(--crimson-bright)' : 'var(--text-primary)'};">${l.postMeal !== null ? l.postMeal : '-'}</td>
+                        <td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${l.fa}u / ${l.la}u</td>
+                        <td style="white-space:nowrap;color:${l.symptom !== 'Tidak ada' ? 'var(--rose-coral)' : 'var(--text-secondary)'};">${escapeHTML(l.symptom)}</td>
+                        <td>${bsBadge(l.statusCode, l.statusLabel)}</td>
+                        <td style="max-width:190px;color:var(--text-secondary);">${escapeHTML(l.note || '-')}</td>
+                        <td style="text-align:right;"><button class="btn-danger-sm" onclick="deleteBS(${l.id})">Hapus</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function updateBSPreview() {
+      const f = document.getElementById('bs-fasting')?.value ?? '';
+      const p = document.getElementById('bs-post')?.value ?? '';
+      const res = evalBS(f, p);
+      const el = document.getElementById('bs-preview');
+      if (el) el.innerHTML = bsBadge(res.code, res.label);
+    }
+
+    function submitBloodSugar(e) {
+      e.preventDefault();
+      const date = document.getElementById('bs-date').value;
+      const fRaw = document.getElementById('bs-fasting').value;
+      const pRaw = document.getElementById('bs-post').value;
+      if (fRaw === '' && pRaw === '') {
+        showToast('Isi minimal Gula Darah Puasa atau 2 Jam Setelah Makan.');
+        return;
+      }
+      const st = evalBS(fRaw, pRaw);
+      state.bloodSugarLogs.push({
+        id: Date.now(),
+        date,
+        fasting: fRaw !== '' ? Number(fRaw) : null,
+        postMeal: pRaw !== '' ? Number(pRaw) : null,
+        fa: Number(document.getElementById('bs-fa').value || 6),
+        la: Number(document.getElementById('bs-la').value || 14),
+        symptom: document.getElementById('bs-symptom').value,
+        statusCode: st.code,
+        statusLabel: st.label,
+        note: document.getElementById('bs-note').value.trim()
+      });
+      saveState();
+      renderPage();
+      if (st.code === 'hypo') showToast('Peringatan Hipoglikemia (<70 mg/dL)! Segera konsumsi gula cepat serap.');
+      else showToast('Catatan gula darah & insulin tersimpan.', 'mint');
+    }
+
+    function deleteBS(id) {
+      state.bloodSugarLogs = state.bloodSugarLogs.filter(l => l.id !== id);
+      saveState();
+      renderPage();
+      showToast('Catatan gula darah dihapus.');
+    }
+
+    /*************************************************************************
+     * 8. HALAMAN 4: MENU, OLAHRAGA & PERAWATAN
+     *************************************************************************/
+    function renderCareMenu(root) {
+      root.innerHTML = `
+        <div class="section-stack fade-in">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Menu, Olahraga &amp; Perawatan</h1>
+              <p class="page-subtitle">Nutrisi bebas nasi putih, body recomposition (body pear), skincare &amp; tas kuliah</p>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab-btn ${careSubTab === 'menu' ? 'active' : ''}" onclick="setCareSub('menu')">Menu &amp; Nutrisi</button>
+            <button class="subtab-btn ${careSubTab === 'workout' ? 'active' : ''}" onclick="setCareSub('workout')">Olahraga &amp; Recomp</button>
+            <button class="subtab-btn ${careSubTab === 'skincare' ? 'active' : ''}" onclick="setCareSub('skincare')">Skincare, Rambut &amp; Tas</button>
+          </div>
+
+          ${careSubTab === 'menu' ? viewCareMenu() : careSubTab === 'workout' ? viewCareWorkout() : viewCareSkincare()}
+        </div>
+      `;
+    }
+
+    function setCareSub(tab) { careSubTab = tab; renderPage(); }
+
+    function viewCareMenu() {
+      return `
+        <div class="section-stack fade-in">
+          <div class="grid-3">
+            <div class="card">
+              <span class="badge badge-crimson" style="margin-bottom:10px;">Sarapan (~06:00)</span>
+              <h3 class="card-title" style="margin-bottom:10px;">Tinggi Protein &amp; Lemak Sehat</h3>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
+                <li>• 2 telur rebus/orak-arik + bayam/tomat + ½ alpukat.</li>
+                <li>• Omelet 2 telur sayur + 3 sdm oat gurih / ½ ubi kecil.</li>
+                <li>• Telur ceplok + lalapan + 1 sdm selai kacang murni.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-mint" style="margin-bottom:10px;">Makan Siang (~12:15)</span>
+              <h3 class="card-title" style="margin-bottom:10px;">Karbo Kompleks Terukur</h3>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
+                <li>• 2 telur balado rendah gula + brokoli tahu + 1 kentang rebus.</li>
+                <li>• Pecel/gado-gado sayur + 2 telur rebus + ½ jagung rebus.</li>
+                <li>• Tumis kacang panjang tempe telur + ½ ubi kukus.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <span class="badge badge-coral" style="margin-bottom:10px;">Makan Malam (~18:30)</span>
+              <h3 class="card-title" style="margin-bottom:10px;">Ringan &amp; Ramah Insulin</h3>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
+                <li>• Sup sayur bening (sawi, wortel, buncis) + 2 telur dadar.</li>
+                <li>• Capcay sayur kuah + telur + tahu kukus.</li>
+                <li>• Salad sayur rebus + telur rebus + taburan wijen sangrai.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:12px;">Camilan Aman Ramah Insulin</h3>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;font-size:12.5px;">
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">◆ 1 telur rebus + lada</div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">◆ Edamame rebus (1 genggam)</div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">◆ Kacang tanah sangrai 25–30g</div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">◆ ½ Apel + 1 sdm selai kacang</div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">◆ Timun/wortel stik</div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">◆ Yogurt plain tanpa gula</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:4px;">Pengganti Lemak Sehat Alpukat</h3>
+              <p class="card-desc" style="margin-bottom:12px;">Alternatif praktis saat alpukat tidak tersedia:</p>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+                <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">
+                  <span>Kacang Tanah Sangrai (tanpa minyak)</span><strong class="mono" style="color:var(--crimson-bright);">25–30 g</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">
+                  <span>Kuaci / Biji Bunga Matahari</span><strong class="mono" style="color:var(--crimson-bright);">2 sdm</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">
+                  <span>Wijen Sangrai</span><strong class="mono" style="color:var(--crimson-bright);">1–2 sdm</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">
+                  <span>Selai Kacang Murni (0% gula)</span><strong class="mono" style="color:var(--crimson-bright);">1 sdm datar</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewCareWorkout() {
+      const logs = [...state.bodyLogs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      return `
+        <div class="section-stack fade-in">
+          <div class="info-banner">
+            <strong>Body Recomposition (155 cm • 52 kg • Body Pear):</strong> Fokus mengencangkan <em>Upper Body</em> &amp; <em>Core</em> untuk siluet ramping dan proporsional, serta <em>Glutes/Legs</em> agar padat dan kencang. Jadwal rutin: <span class="mono">16:30–17:15 WIB</span>.
+          </div>
+
+          <div class="grid-3">
+            ${WEEKLY_WORKOUT.map(w => `
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--crimson-bright);text-transform:uppercase;">${w.day}</span>
+                  <span class="badge badge-silver">${w.tag}</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">${w.focus}</div>
+                <p style="font-size:12.5px;color:var(--text-secondary);">${w.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Monthly Body Tracker -->
+          <section class="card card-accent">
+            <h3 class="card-title">Tracker Berat Badan &amp; Lingkar Tubuh Bulanan</h3>
+            <p class="card-desc" style="margin-bottom:14px;">Pantau progres lingkar tubuh secara presisi setiap bulan</p>
+
+            <form onsubmit="submitBodyLog(event)">
+              <div class="form-grid cols-6">
+                <div class="field"><label>Tanggal / Bulan</label><input type="date" id="b-date" class="input mono" value="${getTodayISO()}" required /></div>
+                <div class="field"><label>Berat Badan (kg)</label><input type="number" step="0.1" id="b-weight" class="input mono" placeholder="52.0" required /></div>
+                <div class="field"><label>Pinggang (cm)</label><input type="number" step="0.1" id="b-waist" class="input mono" placeholder="68" required /></div>
+                <div class="field"><label>Pinggul (cm)</label><input type="number" step="0.1" id="b-hip" class="input mono" placeholder="92" required /></div>
+                <div class="field"><label>Paha (cm)</label><input type="number" step="0.1" id="b-thigh" class="input mono" placeholder="53" /></div>
+                <div class="field"><label>Lengan (cm)</label><input type="number" step="0.1" id="b-arm" class="input mono" placeholder="25" /></div>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:flex-end;">
+                <div class="field" style="flex:1;min-width:200px;">
+                  <label>Catatan</label>
+                  <input type="text" id="b-note" class="input" placeholder="Contoh: Pinggang terasa lebih kencang..." />
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan Pengukuran</button>
+              </div>
+            </form>
+
+            <div class="divider"></div>
+
+            ${logs.length === 0 ? `<div class="empty-state">Belum ada riwayat pengukuran tubuh.</div>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th><th>BB</th><th>Pinggang</th><th>Pinggul</th><th>Paha</th><th>Lengan</th><th>Catatan</th><th style="text-align:right;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${logs.map(b => `
+                      <tr>
+                        <td class="mono" style="white-space:nowrap;">${formatShortDate(b.date)}</td>
+                        <td class="mono" style="font-weight:700;color:var(--crimson-bright);">${b.weight} kg</td>
+                        <td class="mono">${b.waist} cm</td>
+                        <td class="mono">${b.hip} cm</td>
+                        <td class="mono">${b.thigh || '-'} cm</td>
+                        <td class="mono">${b.arm || '-'} cm</td>
+                        <td style="color:var(--text-secondary);">${escapeHTML(b.note || '-')}</td>
+                        <td style="text-align:right;"><button class="btn-danger-sm" onclick="deleteBodyLog(${b.id})">Hapus</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function submitBodyLog(e) {
+      e.preventDefault();
+      state.bodyLogs.push({
+        id: Date.now(),
+        date: document.getElementById('b-date').value,
+        weight: Number(document.getElementById('b-weight').value),
+        waist: Number(document.getElementById('b-waist').value),
+        hip: Number(document.getElementById('b-hip').value),
+        thigh: document.getElementById('b-thigh').value ? Number(document.getElementById('b-thigh').value) : '',
+        arm: document.getElementById('b-arm').value ? Number(document.getElementById('b-arm').value) : '',
+        note: document.getElementById('b-note').value.trim()
+      });
+      saveState();
+      renderPage();
+      showToast('Data berat badan & lingkar tubuh tersimpan.', 'mint');
+    }
+
+    function deleteBodyLog(id) {
+      state.bodyLogs = state.bodyLogs.filter(b => b.id !== id);
+      saveState();
+      renderPage();
+      showToast('Data pengukuran dihapus.');
+    }
+
+    function viewCareSkincare() {
+      const checkedCount = BAG_ITEMS.filter(i => state.bagChecks[i.id]).length;
+      return `
+        <div class="section-stack fade-in">
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:12px;">Rutinitas Skincare Harian</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="padding:12px 14px;border-radius:12px;background:var(--bg-obsidian);border:1px solid var(--border-hairline);">
+                  <span class="badge badge-silver" style="margin-bottom:6px;">Pagi &amp; Siang (~06:30 + Reapply)</span>
+                  <p style="font-size:13px;color:var(--text-secondary);">Oleskan <strong style="color:var(--text-primary);">Vaseline Serum Lotion Kuning</strong> merata setelah mandi, lanjutkan <strong style="color:var(--text-primary);">Sunscreen SPF 30/50</strong>. Reapply sunscreen stick setelah wudhu Dzuhur &amp; Ashar.</p>
+                </div>
+                <div style="padding:12px 14px;border-radius:12px;background:var(--bg-obsidian);border:1px solid var(--border-crimson);">
+                  <span class="badge badge-crimson" style="margin-bottom:6px;">Malam (~21:15 Sebelum Tidur)</span>
+                  <p style="font-size:13px;color:var(--text-secondary);">Aplikasikan <strong style="color:var(--text-primary);">Vaseline Serum Lotion Pink</strong> untuk mencerahkan warna kulit, meratakan tone, dan mengunci hidrasi semalaman.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:12px;">Perawatan Lembut Rambut Rontok</h3>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:9px;font-size:13px;color:var(--text-secondary);">
+                <li>• <strong style="color:var(--text-primary);">Sisir bergigi jarang:</strong> Sisir perlahan dari ujung ke akar, hindari menyisir saat rambut masih basah kuyup.</li>
+                <li>• <strong style="color:var(--text-primary);">Air suhu ruang:</strong> Hindari keramas dengan air panas agar folikel tidak melemah.</li>
+                <li>• <strong style="color:var(--text-primary);">Ikatan longgar:</strong> Gunakan scrunchie lembut, hindari tarikan kencang selama kuliah.</li>
+                <li>• <strong style="color:var(--text-primary);">Nutrisi internal:</strong> Cukupi protein telur harian &amp; pantau Feritin serta Vitamin D di halaman Lab.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Interactive Bag Checklist -->
+          <section class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+              <div>
+                <h3 class="card-title">Checklist Barang Wajib Tas Kuliah</h3>
+                <p class="card-desc mono">${checkedCount} / ${BAG_ITEMS.length} barang siap sebelum 07:00 WIB</p>
+              </div>
+              <button class="btn-danger-sm" onclick="resetBag()">Reset Tas</button>
+            </div>
+
+            <div class="grid-2" style="gap:10px;">
+              ${BAG_ITEMS.map(item => {
+                const checked = !!state.bagChecks[item.id];
+                return `
+                  <button type="button" class="check-item ${checked ? 'checked' : ''}" onclick="toggleBag('${item.id}')">
+                    <div class="check-box">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div>
+                      <div class="check-title">${item.label}</div>
+                      <div class="check-desc">${item.desc}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function toggleBag(id) {
+      state.bagChecks[id] = !state.bagChecks[id];
+      saveState();
+      renderPage();
+    }
+
+    function resetBag() {
+      state.bagChecks = {};
+      saveState();
+      renderPage();
+      showToast('Checklist tas kuliah di-reset.');
+    }
+
+    /*************************************************************************
+     * 9. HALAMAN 5: EVALUASI & RIWAYAT LAB
+     *************************************************************************/
+    function renderEvaluation(root) {
+      const labs = [...state.labLogs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      const ref = state.reflections[selectedMonth] || { smallWins: '', challenges: '', adjustments: '' };
+
+      root.innerHTML = `
+        <div class="section-stack fade-in">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Evaluasi &amp; Riwayat Lab</h1>
+              <p class="page-subtitle">Pantau parameter klinis, refleksi bulanan Des 2026 – Jun 2027, &amp; backup data</p>
+            </div>
+          </div>
+
+          <!-- Lab Results -->
+          <section class="card card-accent">
+            <h2 class="card-title">Catatan Hasil Cek Lab</h2>
+            <p class="card-desc" style="margin-bottom:14px;">Simpan hasil HbA1c, C-Peptide, Feritin, Vitamin D, dan TSH</p>
+
+            <form onsubmit="submitLab(event)">
+              <div class="form-grid cols-6">
+                <div class="field"><label>Tanggal</label><input type="date" id="l-date" class="input mono" value="${getTodayISO()}" required /></div>
+                <div class="field"><label>HbA1c (%)</label><input type="number" step="0.1" id="l-hba1c" class="input mono" placeholder="6.1" /></div>
+                <div class="field"><label>C-Peptide</label><input type="number" step="0.01" id="l-cpep" class="input mono" placeholder="1.8" /></div>
+                <div class="field"><label>Feritin</label><input type="number" step="0.1" id="l-fer" class="input mono" placeholder="45" /></div>
+                <div class="field"><label>Vitamin D</label><input type="number" step="0.1" id="l-vitd" class="input mono" placeholder="32" /></div>
+                <div class="field"><label>TSH</label><input type="number" step="0.01" id="l-tsh" class="input mono" placeholder="2.1" /></div>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:flex-end;">
+                <div class="field" style="flex:1;min-width:200px;">
+                  <label>Catatan Lab / Dokter</label>
+                  <input type="text" id="l-note" class="input" placeholder="Catatan tambahan (opsional)" />
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan Hasil Lab</button>
+              </div>
+            </form>
+
+            <div class="divider"></div>
+
+            ${labs.length === 0 ? `<div class="empty-state">Belum ada riwayat hasil lab tersimpan.</div>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th><th>HbA1c</th><th>C-Peptide</th><th>Feritin</th><th>Vit D</th><th>TSH</th><th>Catatan</th><th style="text-align:right;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${labs.map(l => `
+                      <tr>
+                        <td class="mono" style="white-space:nowrap;">${formatShortDate(l.date)}</td>
+                        <td class="mono" style="font-weight:700;color:var(--crimson-bright);">${l.hba1c !== '' ? l.hba1c + '%' : '-'}</td>
+                        <td class="mono">${l.cpeptide !== '' ? l.cpeptide : '-'}</td>
+                        <td class="mono">${l.ferritin !== '' ? l.ferritin : '-'}</td>
+                        <td class="mono">${l.vitd !== '' ? l.vitd : '-'}</td>
+                        <td class="mono">${l.tsh !== '' ? l.tsh : '-'}</td>
+                        <td style="color:var(--text-secondary);">${escapeHTML(l.note || '-')}</td>
+                        <td style="text-align:right;"><button class="btn-danger-sm" onclick="deleteLab(${l.id})">Hapus</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </section>
+
+          <!-- Monthly Reflection -->
+          <section class="card">
+            <div class="info-banner" style="margin-bottom:16px;">
+              <strong>Target Konsistensi Realistis: 70–80%</strong> — Konsisten dengan tenang dan berkelanjutan jauh lebih elegan daripada memaksakan kesempurnaan sesaat.
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <h2 class="card-title">Ruang Refleksi Bulanan</h2>
+                <p class="card-desc">Periode Des 2026 – Jun 2027</p>
+              </div>
+              <select class="select mono" style="width:auto;min-width:140px;" onchange="changeRefMonth(this.value)">
+                ${REFLECTION_MONTHS.map(m => `<option value="${m.key}" ${m.key === selectedMonth ? 'selected' : ''}>${m.label}</option>`).join('')}
+              </select>
+            </div>
+
+            <form onsubmit="submitReflection(event)" class="section-stack" style="gap:14px;">
+              <div class="field">
+                <label>Kemajuan Kecil</label>
+                <textarea id="r-wins" class="textarea" placeholder="Hal-hal baik yang berhasil dijaga bulan ini...">${escapeHTML(ref.smallWins)}</textarea>
+              </div>
+              <div class="field">
+                <label>Tantangan Terberat</label>
+                <textarea id="r-challenges" class="textarea" placeholder="Hambatan terbesar yang ditemui bulan ini...">${escapeHTML(ref.challenges)}</textarea>
+              </div>
+              <div class="field">
+                <label>Penyesuaian</label>
+                <textarea id="r-adjustments" class="textarea" placeholder="Strategi penyesuaian untuk bulan berikutnya...">${escapeHTML(ref.adjustments)}</textarea>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">Simpan Refleksi</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Data Backup Utility -->
+          <section class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+              <div>
+                <h2 class="card-title">Cadangan Data (Backup JSON)</h2>
+                <p class="card-desc">Ekspor seluruh data localStorage ke file JSON atau impor kembali kapan saja</p>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="exportJSON()">Ekspor Data (JSON)</button>
+                <button class="btn btn-ghost" onclick="triggerImportJSON()">Impor Data (JSON)</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function submitLab(e) {
+      e.preventDefault();
+      const hba1c = document.getElementById('l-hba1c').value;
+      const cpeptide = document.getElementById('l-cpep').value;
+      const ferritin = document.getElementById('l-fer').value;
+      const vitd = document.getElementById('l-vitd').value;
+      const tsh = document.getElementById('l-tsh').value;
+      if (!hba1c && !cpeptide && !ferritin && !vitd && !tsh) {
+        showToast('Isi minimal satu parameter hasil lab.');
+        return;
+      }
+      state.labLogs.push({
+        id: Date.now(),
+        date: document.getElementById('l-date').value,
+        hba1c, cpeptide, ferritin, vitd, tsh,
+        note: document.getElementById('l-note').value.trim()
+      });
+      saveState();
+      renderPage();
+      showToast('Hasil cek lab berhasil disimpan.', 'mint');
+    }
+
+    function deleteLab(id) {
+      state.labLogs = state.labLogs.filter(l => l.id !== id);
+      saveState();
+      renderPage();
+      showToast('Riwayat lab dihapus.');
+    }
+
+    function changeRefMonth(key) {
+      selectedMonth = key;
+      renderPage();
+    }
+
+    function submitReflection(e) {
+      e.preventDefault();
+      state.reflections[selectedMonth] = {
+        smallWins: document.getElementById('r-wins').value.trim(),
+        challenges: document.getElementById('r-challenges').value.trim(),
+        adjustments: document.getElementById('r-adjustments').value.trim()
+      };
+      saveState();
+      const label = REFLECTION_MONTHS.find(m => m.key === selectedMonth)?.label || '';
+      showToast(`Refleksi ${label} berhasil disimpan.`, 'mint');
+    }
+
+    /*************************************************************************
+     * 10. BACKUP JSON (EKSPOR & IMPOR)
+     *************************************************************************/
+    function exportJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `glow-care-tracker-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('File backup JSON berhasil diunduh.', 'mint');
+      } catch (e) {
+        showToast('Gagal mengekspor data JSON.');
+      }
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('import-json-input').click();
+    }
+
+    document.getElementById('import-json-input').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          renderPage();
+          showToast('Data backup JSON berhasil dipulihkan!', 'mint');
+        } catch (err) {
+          showToast('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    /*************************************************************************
+     * 11. INIT
+     *************************************************************************/
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNav();
+      renderPage();
+    });
+  </script>
+</body>
+</html>
